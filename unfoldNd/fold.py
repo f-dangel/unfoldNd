@@ -2,7 +2,6 @@
 
 import torch
 
-from unfoldNd.unfold import unfoldNd
 from unfoldNd.utils import _get_kernel_size_numel, _get_numel_from_shape, _tuple
 
 
@@ -12,7 +11,7 @@ class FoldNd(torch.nn.Module):
     Also known as col2im.
 
     PyTorch module that accepts 3d, 4d, and 5d tensors. Acts like ``torch.nn.Fold``
-    for a 4d input. Unfolds an index tensor to scatter sliding blocks to the result.
+    for a 4d input. Scatters sliding blocks to their positions in the result.
 
     See docs at https://pytorch.org/docs/stable/generated/torch.nn.Fold.html.
     """
@@ -43,16 +42,13 @@ def foldNd(input, output_size, kernel_size, dilation=1, padding=0, stride=1):
     Also known as col2im.
 
     Pytorch functional that accepts 3d, 4d, and 5d tensors. Acts like
-    ``torch.nn.functional.fold`` for a 4d input. Unfolds an index tensor to scatter
-    sliding blocks to the result.
+    ``torch.nn.functional.fold`` for a 4d input.
 
     See docs at https://pytorch.org/docs/stable/nn.functional.html#fold.
 
     Raises:
         ValueError: If ``output_size`` is not specified as ``tuple``. Otherwise
             the fold dimension ``N`` cannot be inferred.
-        RuntimeError: If the output has more entries than can be exactly represented
-            with ``float32`` and the implementation's correctness breaks down.
     """
     device = input.device
 
@@ -71,17 +67,14 @@ def foldNd(input, output_size, kernel_size, dilation=1, padding=0, stride=1):
     padding = _tuple(padding, N)
     padded_output_size = tuple(o + 2 * p for o, p in zip(output_size, padding))
     padded_output_size_numel = _get_numel_from_shape(padded_output_size)
-    _check_output_size(padded_output_size_numel)
-
-    idx = torch.arange(
-        padded_output_size_numel, dtype=torch.float32, device=device
-    ).reshape(1, 1, *padded_output_size)
-    idx = unfoldNd(idx, kernel_size, dilation=dilation, padding=0, stride=stride)
+    idx = _fold_indices(
+        padded_output_size, kernel_size, _tuple(dilation, N), _tuple(stride, N), device
+    )
 
     # Replicate indices over batch and channels, then scatter the patch values
     # back to the padded image
     input = input.reshape(batch_size, in_channels, -1)
-    idx = idx.reshape(1, 1, -1).long().expand(batch_size, in_channels, -1)
+    idx = idx.reshape(1, 1, -1).expand(batch_size, in_channels, -1)
 
     output = torch.zeros(
         batch_size,
@@ -100,14 +93,19 @@ def foldNd(input, output_size, kernel_size, dilation=1, padding=0, stride=1):
     return output
 
 
-def _check_output_size(output_size_numel):
-    """Raise exception if output size has more elements than float32 can represent."""
-    # arg min long(float32(x)) != x,  see https://stackoverflow.com/q/27207149
-    num_bits_mantissa = 23
-    min_int_inexact_as_float32 = 2 ** (num_bits_mantissa + 1) + 1
-
-    if output_size_numel >= min_int_inexact_as_float32:
-        raise RuntimeError(
-            f"Output size elements({output_size_numel})"
-            + f" must be smaller than {min_int_inexact_as_float32}"
-        )
+def _fold_indices(shape, kernel_size, dilation, stride, device):
+    """Build flat output indices in kernel-major, then block-major order."""
+    if not len(shape) == len(kernel_size) == len(dilation) == len(stride):
+        raise ValueError("Expected one kernel size, dilation and stride per dimension.")
+    offsets = origins = torch.zeros(1, dtype=torch.long, device=device)
+    for size, kernel, dil, step in zip(shape, kernel_size, dilation, stride):
+        last_origin = size - 1 - (kernel - 1) * dil
+        if min(kernel, dil, step) < 1 or last_origin < 0:
+            raise ValueError(
+                "Expected positive kernel, dilation and stride and at least one block."
+            )
+        local = torch.arange(kernel, device=device) * dil
+        starts = torch.arange(0, last_origin + 1, step, device=device)
+        offsets = (offsets[:, None] * size + local).flatten()
+        origins = (origins[:, None] * size + starts).flatten()
+    return offsets[:, None] + origins

@@ -65,7 +65,7 @@ def test_Fold2d_vs_Fold(problem, device):
     "problem", PRECISION_PROBLEMS_2D, ids=PRECISION_PROBLEMS_2D_IDS
 )
 def test_Fold2d_vs_Fold_precision(problem, device):
-    """Catch expected shortcomings of ``FoldNd`` caused by unfolding float indices."""
+    """Compare sparse blocks in images larger than the float32 index limit."""
     seed = problem["seed"]
     input_fn = problem["input_fn"]
     fold_kwargs = problem["fold_kwargs"]
@@ -73,10 +73,9 @@ def test_Fold2d_vs_Fold_precision(problem, device):
     torch.manual_seed(seed)
     inputs = input_fn().to(device)
 
-    _ = torch.nn.Fold(**fold_kwargs).to(device)(inputs)
-
-    with pytest.raises(RuntimeError):
-        _ = unfoldNd.FoldNd(**fold_kwargs).to(device)(inputs)
+    expected = torch.nn.Fold(**fold_kwargs).to(device)(inputs)
+    actual = unfoldNd.FoldNd(**fold_kwargs).to(device)(inputs)
+    assert torch.equal(actual, expected)
 
 
 @pytest.mark.parametrize("device", DEVICES, ids=DEVICES_ID)
