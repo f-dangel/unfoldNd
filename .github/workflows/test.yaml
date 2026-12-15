@@ -28,10 +28,5 @@ jobs:
         pip install torch${{ matrix.pytorch-version }}
         make install-test
     - name: Run test
-      if: contains('refs/heads/main refs/heads/development refs/heads/release', github.ref)
       run: |
         make test
-    - name: Run test-light
-      if: contains('refs/heads/main refs/heads/development refs/heads/release', github.ref) != 1
-      run: |
-        make test-light
