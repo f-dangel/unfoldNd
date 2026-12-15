@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Fold supports outputs with more than `2 ** 24` entries, which raised an error
+  before
+  [[PR](https://github.com/f-dangel/unfoldNd/pull/40)]
+
+### Changed
+
+- Fold raises a `ValueError` if `kernel_size`, `dilation` or `stride` is a tuple
+  whose length is not the number of dimensions. Before, a tuple with one entry
+  was accepted for `dilation` and `stride`. A kernel that is larger than the
+  output also raises a `ValueError` (before: `RuntimeError`)
+  [[PR](https://github.com/f-dangel/unfoldNd/pull/40)]
+
 ## [0.2.3] - 2024-12-30
 
 - Switch from `distutils` (deprecated) to `packaging` to support Python 3.12
