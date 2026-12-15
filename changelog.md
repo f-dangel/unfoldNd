@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Python 3.8 and 3.9 are no longer supported, the minimum is Python 3.10
+- Python 3.8, 3.9 and 3.10 are no longer supported, the minimum is Python 3.11
   [[PR](https://github.com/f-dangel/unfoldNd/pull/41)]
 
 ## [0.2.3] - 2024-12-30
