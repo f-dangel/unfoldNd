@@ -26,6 +26,26 @@ PROBLEMS_2D = [
         },
         "id": "bug30-fold-with-padding",
     },
+    # The next two images have more pixels than float32 can count exactly
+    # (2 ** 24, see https://stackoverflow.com/q/27207149)
+    {
+        "seed": 0,
+        "input_fn": lambda: torch.rand(1, 1 * 2 * 2, 25),
+        "fold_kwargs": {
+            "output_size": (2**12 + 2, 2**12 + 2),
+            "kernel_size": (2, 2),
+            "stride": 2**10,
+        },
+    },
+    {
+        "seed": 0,
+        "input_fn": lambda: torch.rand(1, 1 * 2 * 2, 25),
+        "fold_kwargs": {
+            "output_size": (5000, 5000),
+            "kernel_size": (2, 2),
+            "stride": 1000,
+        },
+    },
 ]
 PROBLEMS_2D_IDS = [make_id(problem) for problem in PROBLEMS_2D]
 
@@ -43,34 +63,6 @@ UNSUPPORTED_ARGS_PROBLEMS = [
 UNSUPPORTED_ARGS_PROBLEMS_IDS = [
     make_id(problem) for problem in UNSUPPORTED_ARGS_PROBLEMS
 ]
-
-PRECISION_PROBLEMS_2D = [
-    # out-of-bounds error because float index is rounded up
-    {
-        "seed": 0,
-        "input_fn": lambda: torch.rand(1, 1 * 2 * 2, 25),
-        "fold_kwargs": {
-            # > smallest int which is exact as float32, 2 ** 24 = 116777217
-            # (see https://stackoverflow.com/q/27207149 for details)
-            "output_size": (2**12 + 2, 2**12 + 2),
-            "kernel_size": (2, 2),
-            "stride": 2**10,
-        },
-    },
-    # wrong result due to wrong float → long conversion
-    {
-        "seed": 0,
-        "input_fn": lambda: torch.rand(1, 1 * 2 * 2, 25),
-        "fold_kwargs": {
-            # > smallest int which is exact as float32, 2 ** 24 = 116777217
-            # (see https://stackoverflow.com/q/27207149 for details)
-            "output_size": (5000, 5000),
-            "kernel_size": (2, 2),
-            "stride": 1000,
-        },
-    },
-]
-PRECISION_PROBLEMS_2D_IDS = [make_id(problem) for problem in PRECISION_PROBLEMS_2D]
 
 # Settings must satisfy ``fold(unfold(input)) = input``
 PROBLEMS_INVERSE = [
