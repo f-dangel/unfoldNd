@@ -1,5 +1,10 @@
-# This workflows will upload a Python Package using Twine when a release is created
-# For more information see: https://help.github.com/en/actions/language-and-framework-guides/using-python-with-github-actions#publishing-to-package-registries
+# Publishes the package to PyPI when a GitHub Release is created.
+#
+# Uses PyPI Trusted Publishing (OIDC): no long-lived API token is stored. The
+# project must register this repository + workflow as a trusted publisher at
+# https://pypi.org/manage/project/unfoldnd/settings/publishing/ with:
+#   owner = f-dangel, repo = unfoldNd,
+#   workflow = python-publish.yml, environment = pypi
 
 name: Upload Python Package
 
@@ -8,23 +13,42 @@ on:
     types: [created]
 
 jobs:
-  deploy:
+  build:
+    name: Build and check distributions
     runs-on: ubuntu-latest
-
     steps:
-      - uses: actions/checkout@v2
-      - name: Set up Python
-        uses: actions/setup-python@v2
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0  # setuptools_scm needs the tags to derive the version
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.x"
-      - name: Install dependencies
+      - name: Build sdist and wheel
         run: |
-          python -m pip install --upgrade pip
-          pip install setuptools wheel twine
-      - name: Build and publish
-        env:
-          TWINE_USERNAME: __token__
-          TWINE_PASSWORD: ${{ secrets.PYPI_API_TOKEN }}
+          python -m pip install --upgrade pip build twine
+          python -m build
+      - name: Check distribution metadata
+        run: twine check dist/*
+      - name: Smoke-test the built wheel
         run: |
-          python setup.py sdist bdist_wheel
-          twine upload dist/*
+          python -m venv /tmp/smoke
+          /tmp/smoke/bin/pip install dist/*.whl
+          /tmp/smoke/bin/python -c "import unfoldNd; print('imported unfoldNd', unfoldNd.__all__)"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    name: Publish to PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write  # required for Trusted Publishing (OIDC)
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1

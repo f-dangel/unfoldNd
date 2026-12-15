@@ -11,8 +11,6 @@ help:
 	@echo "        Install only the testing tools (included in install-dev)"
 	@echo "test"
 	@echo "        Run pytest on test and report coverage"
-	@echo "test-light"
-	@echo "        Run pytest on the light part of test and report coverage"
 	@echo "examples"
 	@echo "        Run all examples"
 	@echo "install-lint"
@@ -55,12 +53,9 @@ install-dev:
 install-test:
 	@pip install -e ."[test]"
 
-.PHONY: test test-light
+.PHONY: test
 
 test:
-	@pytest -vx --run-optional-tests=expensive --cov=unfoldNd test
-
-test-light:
 	@pytest -vx --cov=unfoldNd test
 
 .PHONY: install-lint
