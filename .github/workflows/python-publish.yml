@@ -33,6 +33,7 @@ jobs:
         run: |
           python -m venv /tmp/smoke
           /tmp/smoke/bin/pip install dist/*.whl
+          cd /tmp  # otherwise Python imports the checkout, not the installed wheel
           /tmp/smoke/bin/python -c "import unfoldNd; print('imported unfoldNd', unfoldNd.__all__)"
       - uses: actions/upload-artifact@v7
         with:

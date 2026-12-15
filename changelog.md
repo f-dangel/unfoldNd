@@ -21,6 +21,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   before
   [[PR](https://github.com/f-dangel/unfoldNd/pull/40)]
 
+- Installing the package no longer installs a top-level `test` package
+  [[PR](https://github.com/f-dangel/unfoldNd/pull/41)]
+
 ## [0.2.3] - 2024-12-30
 
 - Switch from `distutils` (deprecated) to `packaging` to support Python 3.12
