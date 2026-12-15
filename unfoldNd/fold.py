@@ -106,6 +106,19 @@ def _fold_indices(shape, kernel_size, dilation, stride, device):
             )
         local = torch.arange(kernel, device=device) * dil
         starts = torch.arange(0, last_origin + 1, step, device=device)
-        offsets = (offsets[:, None] * size + local).flatten()
-        origins = (origins[:, None] * size + starts).flatten()
-    return offsets[:, None] + origins
+        old, new = _all_pairs(offsets, local)
+        offsets = (old * size + new).flatten()
+        old, new = _all_pairs(origins, starts)
+        origins = (old * size + new).flatten()
+    offsets, origins = _all_pairs(offsets, origins)
+    return offsets + origins
+
+
+def _all_pairs(a, b):
+    """Pair every entry of the vector ``a`` with every entry of the vector ``b``.
+
+    Returns two tensors of shape ``(len(a), len(b))``: ``a`` repeated along the
+    columns and ``b`` repeated along the rows.
+    """
+    shape = (len(a), len(b))
+    return a.unsqueeze(1).expand(shape), b.unsqueeze(0).expand(shape)
