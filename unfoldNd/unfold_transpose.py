@@ -2,12 +2,7 @@
 
 import torch
 
-from unfoldNd.utils import (
-    TORCH_VERSION_AT_LEAST_1_12_0,
-    _get_conv_transpose,
-    _get_kernel_size_numel,
-    _tuple,
-)
+from unfoldNd.utils import _get_conv_transpose, _get_kernel_size_numel, _tuple
 
 
 class UnfoldTransposeNd(torch.nn.Module):
@@ -67,19 +62,6 @@ class UnfoldTransposeNd(torch.nn.Module):
 
         self_dummy = None
 
-        # the signature of _output padding changed between torch==1.11.1 and 1.12.0
-        if TORCH_VERSION_AT_LEAST_1_12_0:
-            return torch.nn.modules.conv._ConvTransposeNd._output_padding(
-                self_dummy,
-                input,
-                output_size,
-                stride,
-                padding,
-                kernel_size,
-                N,
-                dilation=dilation,
-            )
-
         return torch.nn.modules.conv._ConvTransposeNd._output_padding(
             self_dummy,
             input,
@@ -87,6 +69,7 @@ class UnfoldTransposeNd(torch.nn.Module):
             stride,
             padding,
             kernel_size,
+            N,
             dilation=dilation,
         )
 
