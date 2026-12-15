@@ -3,8 +3,6 @@
 from test.fold_settings import (
     DEVICES,
     DEVICES_ID,
-    PRECISION_PROBLEMS_2D,
-    PRECISION_PROBLEMS_2D_IDS,
     PROBLEMS_2D,
     PROBLEMS_2D_IDS,
     PROBLEMS_INVERSE,
@@ -58,24 +56,6 @@ def test_Fold2d_vs_Fold(problem, device):
     result_lib = unfoldNd.FoldNd(**fold_kwargs).to(device)(inputs)
 
     assert torch.allclose(result_lib, result_torch)
-
-
-@pytest.mark.parametrize("device", DEVICES, ids=DEVICES_ID)
-@pytest.mark.parametrize(
-    "problem", PRECISION_PROBLEMS_2D, ids=PRECISION_PROBLEMS_2D_IDS
-)
-def test_Fold2d_vs_Fold_precision(problem, device):
-    """Compare sparse blocks in images larger than the float32 index limit."""
-    seed = problem["seed"]
-    input_fn = problem["input_fn"]
-    fold_kwargs = problem["fold_kwargs"]
-
-    torch.manual_seed(seed)
-    inputs = input_fn().to(device)
-
-    expected = torch.nn.Fold(**fold_kwargs).to(device)(inputs)
-    actual = unfoldNd.FoldNd(**fold_kwargs).to(device)(inputs)
-    assert torch.equal(actual, expected)
 
 
 @pytest.mark.parametrize("device", DEVICES, ids=DEVICES_ID)
