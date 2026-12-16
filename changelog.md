@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-15
+
 ### Changed
 
 - Python 3.8, 3.9 and 3.10 are no longer supported, the minimum is Python 3.11
@@ -77,7 +79,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Initial release
 
-[Unreleased]: https://github.com/f-dangel/unfoldNd/compare/0.2.3...HEAD
+[Unreleased]: https://github.com/f-dangel/unfoldNd/compare/0.3.0...HEAD
+[0.3.0]: https://github.com/f-dangel/unfoldNd/compare/0.2.3...0.3.0
 [0.2.3]: https://github.com/f-dangel/unfoldNd/compare/0.2.2...0.2.3
 [0.2.2]: https://github.com/f-dangel/unfoldNd/compare/0.2.1...0.2.2
 [0.2.1]: https://github.com/f-dangel/unfoldNd/compare/0.2.0...0.2.1
